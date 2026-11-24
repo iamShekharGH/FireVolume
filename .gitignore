@@ -1,0 +1,45 @@
+# Gradle & Build Outputs
+.gradle/
+build/
+**/build/
+outputs/
+captures/
+.externalNativeBuild/
+.cxx/
+release/
+app/release/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Kotlin & IDE
+.kotlin/
+.idea/
+.navigation/
+*.iml
+*.ipr
+*.iws
+*.hprof
+
+# Local Configuration & Secrets
+local.properties
+credentials/
+*.jks
+*.keystore
+*.pepk
+google-services.json
+.env
+.env.*
+
+# OS & Editor Artifacts
+.DS_Store
+**/.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.log
+*.tmp
+*.bak

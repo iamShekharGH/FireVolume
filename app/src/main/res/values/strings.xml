@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fire Volume</string>
+    <string name="service_label">Fire Volume Key Remapper</string>
+    <string name="accessibility_service_description">Intercepts Fire TV remote volume button presses and adjusts internal Android media volume (system stream &amp; software HDMI DSP gain) instead of sending IR signals.</string>
+</resources>

@@ -12,14 +12,38 @@ android {
         applicationId = "com.shekharhandigol.firevolume"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = System.getenv("FIREVOLUME_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("FIREVOLUME_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
+    }
+
+    val keystorePath = System.getenv("FIREVOLUME_KEYSTORE_PATH")
+    val keystorePassword = System.getenv("FIREVOLUME_KEYSTORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("FIREVOLUME_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("FIREVOLUME_KEY_PASSWORD")
+    val hasReleaseSigning = !keystorePath.isNullOrBlank() &&
+        !keystorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank() &&
+        file(keystorePath).exists()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

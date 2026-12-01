@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fire Volume — Internal HDMI Volume Control for Fire TV</title>
+  <meta name="description" content="Control Fire TV media volume on PC monitors and fixed-volume HDMI speakers using your Fire TV remote, with automatic Bluetooth and TV CEC standby." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-card: #111827;
+      --bg-code: #0b1220;
+      --border: rgba(148, 163, 184, 0.2);
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #082f49 0%, #0f172a 42%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .hero {
+      text-align: center;
+      padding: 32px 0 40px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      margin: 0 0 14px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--cyan);
+      color: #082f49;
+    }
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin: 36px 0;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin: 24px 0 44px;
+    }
+    figure {
+      margin: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    figcaption {
+      padding: 12px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    h2 {
+      font-size: 1.65rem;
+      margin: 44px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { margin-top: 26px; }
+    ol, ul { padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .note {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 28px;
+      background: rgba(17, 24, 39, 0.85);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    th { color: var(--cyan); }
+    td { color: var(--muted); }
+    footer {
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="pill">Open Source • Fire TV &amp; Android TV (Android 9+)</div>
+      <h1>Fire Volume</h1>
+      <p class="subtitle">
+        Control media volume on a PC monitor or dumb HDMI speakers straight from your Fire TV remote—and automatically pause whenever Bluetooth headphones or a TV with its own volume are connected.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/iamShekharGH/FireVolume/releases/latest">Download Latest APK</a>
+        <a class="btn btn-secondary" href="https://github.com/iamShekharGH/FireVolume">View Source on GitHub</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>HDMI Software Volume</h3>
+        <p>Uses Android's built-in <code>DynamicsProcessing</code> DSP on the global audio mix so volume works even when Fire OS locks HDMI at 15/15.</p>
+      </div>
+      <div class="card">
+        <h3>Auto-Off for Bluetooth &amp; TV</h3>
+        <p>Detects Bluetooth headsets, HDMI ARC, and Fire TV Equipment Control automatically—disabling the overlay and DSP so you never get two volume bars.</p>
+      </div>
+      <div class="card">
+        <h3>Survives Fire TV Reboots</h3>
+        <p>Includes a boot receiver that automatically restores the Accessibility key listener after a Fire TV restart.</p>
+      </div>
+    </section>
+
+    <section class="screenshots">
+      <figure>
+        <img src="images/app-main.png" alt="Fire Volume main control and diagnostics screen on Fire TV" />
+        <figcaption><strong>Control &amp; Diagnostics UI:</strong> Check service status, toggle Fire Volume or Auto-Off BT/TV on/off, test volume, and map custom remote buttons.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/hud-overlay.png" alt="Floating Fire Volume overlay over the Fire TV Home screen" />
+        <figcaption><strong>Floating Volume HUD:</strong> Shows volume percentage and DSP gain in the top-right corner over any app without interrupting playback.</figcaption>
+      </figure>
+    </section>
+
+    <h2>Step-by-Step Installation Guide</h2>
+    <p>Fire TV hides Accessibility toggles and blocks normal apps from reading remote volume buttons, so a quick one-time ADB setup (~2 minutes) is required. Once configured, it keeps working across reboots.</p>
+
+    <h3>Step 1: Enable ADB Debugging on Your Fire TV</h3>
+    <ol>
+      <li>Open <strong>Settings</strong> (gear icon) → <strong>My Fire TV</strong> → <strong>About</strong>.</li>
+      <li>Highlight your Fire TV device name at the top and press <strong>Select</strong> <strong>7 times</strong> until it says <em>"No need, you are already a developer."</em></li>
+      <li>Press <strong>Back</strong>, open <strong>Developer Options</strong>, and turn <strong>ADB Debugging</strong> to <strong>ON</strong>.</li>
+      <li><em>(Optional, if installing on TV via Downloader)</em>: Open <strong>Install unknown apps</strong> and enable <strong>Downloader</strong>.</li>
+      <li>Go to <strong>Settings → My Fire TV → About → Network</strong> and note your Fire TV's <strong>IP Address</strong> (for example, <code>192.168.1.17</code>).</li>
+    </ol>
+
+    <h3>Step 2: Install &amp; Enable via Computer (Windows / Mac)</h3>
+    <ol>
+      <li>Download the latest <code>FireVolume-v*.apk</code> from the <a href="https://github.com/iamShekharGH/FireVolume/releases/latest">GitHub Releases page</a>.</li>
+      <li>Install <code>adb</code>: on Mac run <code>brew install android-platform-tools</code>, or download Google's <a href="https://developer.android.com/tools/releases/platform-tools">SDK Platform-Tools</a> ZIP and open a terminal inside the unzipped folder.</li>
+      <li>Connect to your Fire TV (replace with your TV's IP address):
+        <pre><code>adb connect 192.168.1.17:5555</code></pre>
+        <div class="note">Look at your TV screen and accept the <strong>"Allow USB debugging?"</strong> prompt (check <em>Always allow from this computer</em>).</div>
+      </li>
+      <li>Install the APK:
+        <pre><code>adb install -r ~/Downloads/FireVolume-v1.0.0.apk</code></pre>
+      </li>
+      <li>Run the 4 one-time setup commands:
+        <pre><code>adb shell pm grant com.shekharhandigol.firevolume android.permission.READ_LOGS
+adb shell pm grant com.shekharhandigol.firevolume android.permission.WRITE_SECURE_SETTINGS
+adb shell settings put secure enabled_accessibility_services com.shekharhandigol.firevolume/.VolumeAccessibilityService
+adb shell settings put secure accessibility_enabled 1</code></pre>
+      </li>
+      <li>Launch <strong>Fire Volume</strong> on your Fire TV and verify the top-right badge reads <strong>Service Active</strong>.</li>
+    </ol>
+
+    <h3>Alternative: No Computer (Fire TV Downloader + Android Phone)</h3>
+    <ol>
+      <li>Install the free <strong>Downloader</strong> app from the Amazon Appstore on your Fire TV.</li>
+      <li>Visit <code>https://github.com/iamShekharGH/FireVolume/releases/latest</code> in Downloader, download the <code>.apk</code>, and install it.</li>
+      <li>On an Android phone on the same Wi-Fi, install <strong>atvTools</strong> or <strong>Remote ADB Shell</strong>, connect to <code>&lt;FIRE_TV_IP&gt;:5555</code>, accept the TV prompt, and run the 4 commands above (without <code>adb shell</code> in front if you're already in the shell).</li>
+    </ol>
+
+    <h2>What Those 4 Commands Do</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Command</th>
+          <th>Why It's Needed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>READ_LOGS</code></td>
+          <td>Lets Fire Volume read Fire OS remote volume button events in real time when Fire OS intercepts them before Accessibility.</td>
+        </tr>
+        <tr>
+          <td><code>WRITE_SECURE_SETTINGS</code></td>
+          <td>Lets Fire Volume automatically turn its Accessibility service back on if Fire OS clears it after a reboot.</td>
+        </tr>
+        <tr>
+          <td><code>enabled_accessibility_services</code></td>
+          <td>Activates the background service (Fire TV's Settings UI hides third-party Accessibility toggles).</td>
+        </tr>
+        <tr>
+          <td><code>accessibility_enabled 1</code></td>
+          <td>Ensures Android Accessibility services are enabled system-wide.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Troubleshooting</h2>
+    <ul>
+      <li><strong>Volume buttons do nothing:</strong> Open Fire Volume and watch <em>Live Key Monitor</em> while pressing Volume +/-. If nothing registers, disable Equipment Control IR in Fire TV Settings, or enable <em>Ch +/-: Mapped</em> / learn custom keys in Fire Volume.</li>
+      <li><strong>Showing Standby on a monitor:</strong> Check Fire TV Equipment Control settings or toggle <em>Auto-Off BT/TV: Off</em> inside Fire Volume.</li>
+      <li><strong>Verify APK Signature (SHA-256):</strong> <code>9A:83:01:41:D5:ED:DA:00:9B:70:98:8E:90:46:BB:90:D5:78:52:AA:32:3B:23:FA:7C:37:1F:9E:37:C3:B8:BA</code></li>
+    </ul>
+
+    <footer>
+      Fire Volume • Open Source on <a href="https://github.com/iamShekharGH/FireVolume">GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>
